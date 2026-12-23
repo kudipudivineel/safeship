@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: safeship
+resources:
+  - rollout.yaml
+  - service.yaml
+  - analysis.yaml
+  - redis.yaml
+  - loadgen.yaml
+images:
+  # GitHub Actions rewrites these two values on every release.
+  - name: safeship
+    newName: ghcr.io/your-username/safeship
+    newTag: latest
