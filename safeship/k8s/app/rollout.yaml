@@ -1,0 +1,45 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: safeship
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: safeship
+  template:
+    metadata:
+      labels:
+        app: safeship
+    spec:
+      containers:
+        - name: safeship
+          image: safeship
+          ports:
+            - containerPort: 8000
+          env:
+            - name: REDIS_URL
+              value: redis://redis:6379/0
+            # Demo switch: change to "0.5", commit and push to ship a bad release.
+            - name: FAIL_RATE
+              value: "0"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 128Mi}
+  strategy:
+    canary:
+      steps:
+        - setWeight: 20        # 1 of 5 pods gets the new version
+        - analysis:
+            templates:
+              - templateName: error-rate
+            args:
+              - name: hash
+                valueFrom:
+                  podTemplateHashValue: Latest
+        - setWeight: 60
+        - pause: {duration: 30s}

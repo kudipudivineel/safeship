@@ -1,0 +1,27 @@
+# Sends steady demo traffic so there is something to measure.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loadgen
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: loadgen
+  template:
+    metadata:
+      labels:
+        app: loadgen
+    spec:
+      containers:
+        - name: curl
+          image: curlimages/curl:latest
+          command: ["sh", "-c"]
+          args:
+            - |
+              while true; do
+                curl -s -o /dev/null -H 'Content-Type: application/json' \
+                  -d '{"url":"https://example.com"}' http://safeship/api/shorten
+                curl -s -o /dev/null http://safeship/demo
+                sleep 0.2
+              done

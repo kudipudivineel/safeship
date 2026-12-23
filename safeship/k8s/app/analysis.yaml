@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: error-rate
+spec:
+  args:
+    - name: hash
+  metrics:
+    - name: error-rate
+      initialDelay: 60s
+      interval: 30s
+      count: 4
+      failureLimit: 1
+      # No data counts as a failure: never promote a release you cannot measure.
+      successCondition: len(result) > 0 && result[0] < 0.05
+      provider:
+        prometheus:
+          address: http://prometheus.monitoring.svc:9090
+          query: |
+            (sum(rate(http_requests_total{hash="{{args.hash}}",status=~"5.."}[1m])) or vector(0))
+            /
+            sum(rate(http_requests_total{hash="{{args.hash}}"}[1m]))
