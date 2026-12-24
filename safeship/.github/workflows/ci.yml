@@ -89,3 +89,4 @@ jobs:
           echo "Successfully pushed image:"
           echo "${{ steps.login-ecr.outputs.registry }}/safeship:${{ github.sha }}"
 
+# Trigger CI pipeline
